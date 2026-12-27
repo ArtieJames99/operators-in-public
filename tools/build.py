@@ -175,7 +175,7 @@ def page(path, title, desc, body, og="assets/og.png", ld=None, extra_js=""):
 <link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{root}assets/site.css?v={CSSV}">
 {ldj}</head>
 <body>
@@ -363,8 +363,7 @@ def home(days, plans_list):
 <p class="muted">Day numbers count delivered days only. A missed or failed day pauses the count, and no score is shown before its test runs. <a href="{L(root, "about/")}">Read the rules</a>.</p>
 </div></div></section>
 {email_block()}"""
-    js = ('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>\n'
-          f'<script src="assets/device.js?v={DEVV}" defer></script>\n')
+    js = f'<script src="assets/device.js?v={DEVV}" defer></script>\n'
     return page("", "Operators in Public: Day X of training AI from successful businesses",
                 f"{SUB} {FOLLOW}", body,
                 ld={"@context": "https://schema.org", "@type": "WebSite", "name": "Operators in Public", "url": BASE},

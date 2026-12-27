@@ -5,7 +5,6 @@
    that grows as the street grows. Scrolling back up changes nothing, and the car never drives back.
    Decorative only: no numbers here are data. Reduced motion shows it finished and still. */
 (() => {
-  window.__journey = true;
   const root = document.documentElement, body = document.body;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const nav = navigator, conn = nav.connection || {};
@@ -18,8 +17,6 @@
   const DELAY = 350;      // the car waits this long after you scroll before it pulls away (ms)
   const SVGNS = 'http://www.w3.org/2000/svg';
 
-  const items = [];   // cards and buttons show right away; the car only builds the street
-  const show = el => { if (!el._shown) { el._shown = true; el.classList.add('in'); } };
 
   let seed = 11;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -152,8 +149,8 @@
   layer.className = 'journey'; layer.setAttribute('aria-hidden', 'true');
   body.prepend(layer);
 
-  let W = 0, docH = 0, pts = [], lens = [], total = 0, lots = [], notes = [], wide = false;
-  let roadDone = [], clipRect = null, car = null, lotNext = 0, noteNext = 0;
+  let W = 0, docH = 0, pts = [], lots = [], notes = [], wide = false;
+  let roadDone = [], clipRect = null, car = null, lotFirst = 0, noteNext = 0;
   function at(y) {
     if (!pts.length) return 0;
     let lo = 0, hi = pts.length - 1;
@@ -183,15 +180,13 @@
       const a = way[i - 1], b = way[i], n = Math.max(6, Math.round((b.y - a.y) / 8));
       for (let k = (i === 1 ? 0 : 1); k <= n; k++) { const u = k / n, s = (1 - Math.cos(u * Math.PI)) / 2; pts.push({ x: +(a.x + (b.x - a.x) * s).toFixed(1), y: +(a.y + (b.y - a.y) * u).toFixed(1) }); }
     }
-    lens = [0]; for (let i = 1; i < pts.length; i++) lens.push(lens[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
-    total = lens[lens.length - 1] || 1;
     const d = 'M' + pts.map(p => p.x + ' ' + p.y).join('L');
 
     // the road: a dashed plan for the whole way, and the paved part that grows behind the car
     const svg = document.createElementNS(SVGNS, 'svg');
     svg.setAttribute('width', W); svg.setAttribute('height', docH); svg.setAttribute('class', 'jr');
     const line = (stroke, width, extra) => { const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', stroke); p.setAttribute('stroke-width', width); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); if (extra) for (const k in extra) p.setAttribute(k, extra[k]); svg.appendChild(p); return p; };
-    roadDone = [line('rgba(255,255,255,.92)', 16), line(`rgba(${NAVY},.05)`, 16), line(`rgba(${TEAL},.7)`, 3)];
+    roadDone = [line('rgba(242,245,248,.95)', 16), line(`rgba(${TEAL},.7)`, 3)];
     // the paved road is cut off at the car's height, so it can never show ahead of the car
     const defs = document.createElementNS(SVGNS, 'defs'), clip = document.createElementNS(SVGNS, 'clipPath');
     clip.setAttribute('id', 'jclip'); clipRect = document.createElementNS(SVGNS, 'rect');
@@ -202,7 +197,7 @@
     layer.appendChild(svg);
 
     // places along the road: dotted plot first, then the building with its rank tag
-    seed = 11; lots = []; notes = []; lotNext = 0; noteNext = 0;
+    seed = 11; lots = []; notes = []; lotFirst = 0; noteNext = 0;
     let i = 0, n2 = 0;
     const gap = low ? 130 : 90;
     for (let y = 120; y < docH - 40; y += gap + rnd() * 70) {
@@ -232,14 +227,11 @@
       nt.textContent = NOTES[n2++]; layer.appendChild(nt); notes.push({ at: y, el: nt });
     }
     car = el('div', 'jc'); car.innerHTML = CAR; layer.appendChild(car);
-    for (const it of items) { const r = it.getBoundingClientRect(); it._at = r.top + scrollY + Math.min(r.height * .25, 80); }
-    items.sort((a, b) => a._at - b._at);
-    place(head, true);
+    place(head);
   }
 
   /* ---------- move the car and grow the street up to y ---------- */
-  let shownCount = 0;
-  function place(y, all) {
+  function place(y) {
     const i = at(y);
     if (!pts[i]) return;
     // smooth position between road points, so a slow car glides instead of stepping
@@ -250,16 +242,16 @@
     const a = pts[Math.max(0, i - 3)], b = pts[Math.min(pts.length - 1, i + 3)];
     const ang = Math.atan2(b.y - a.y, b.x - a.x) || Math.PI / 2;
     car.style.transform = `translate(${(px - 15).toFixed(2)}px,${(py - 10).toFixed(2)}px) rotate(${ang.toFixed(3)}rad)`;
-    for (let k = all ? 0 : Math.max(0, lotNext - 40); k < lots.length; k++) {
+    // only look at places that can still change: skip the ones already at top rank
+    for (let k = lotFirst; k < lots.length; k++) {
       const L = lots[k], d = y - L.at;
-      if (d < -70) break;
-      if (d >= 0 && !L.built) { L.built = true; L.box.classList.add('on'); }
-      const lv = d > 900 ? 3 : d > 400 ? 2 : d >= 0 ? 1 : 0;
-      if (lv > L.level) { L.level = lv; L.rk.src = RANK[lv - 1]; if (lv > 1) { L.rk.classList.remove('up'); void L.rk.offsetWidth; L.rk.classList.add('up'); } }
-      if (d >= 0 && k >= lotNext) lotNext = k + 1;
+      if (d < 0) break;
+      if (!L.level) L.box.classList.add('on');
+      const lv = d > 900 ? 3 : d > 400 ? 2 : 1;
+      if (lv > L.level) { L.level = lv; L.rk.src = RANK[lv - 1]; }
+      if (lv === 3 && k === lotFirst) lotFirst++;
     }
     while (noteNext < notes.length && y >= notes[noteNext].at) notes[noteNext++].el.classList.add('on');
-    while (shownCount < items.length && y >= items[shownCount]._at) show(items[shownCount++]);
   }
 
   /* ---------- motion: waits for you to scroll, then drives at a set speed, only forward ---------- */
@@ -271,22 +263,13 @@
     let busy = false;
     if ((vel > 0 || now - moved >= DELAY) && head < target) {   // waits only from a standstill, never stops short mid-drive
       const gap = target - head;
-      // ease in up to top speed, then brake early enough to ease to a stop on the spot
       // speed up gently, and never go faster than lets it roll softly to a stop at the target
       vel = Math.min(SPEED, vel + ACCEL * dt, Math.sqrt(2 * BRAKE * gap) + 3);
       head = Math.min(target, head + vel * dt);
       if (head >= target - .15) { head = target; vel = 0; }
       place(head); busy = true;
-    } else if (head < target) busy = true;
+    } else if (head < target) setTimeout(wake, DELAY - (now - moved) + 5);   // sleep until the car may pull away
     else vel = 0;
-    // anything that has sat on screen for a while shows even if the car is still behind
-    const vt = scrollY, vb = vt + innerHeight;
-    for (let k = shownCount; k < items.length; k++) {
-      const it = items[k];
-      if (it._shown) continue;
-      if (it._at > vb) break;
-      if (it._at > vt) { it._seen = it._seen || now; busy = true; if (now - it._seen > 1800) show(it); }
-    }
     if (busy) raf = requestAnimationFrame(tick); else last = 0;
   }
   function wake() { if (!raf) raf = requestAnimationFrame(tick); }
@@ -297,12 +280,10 @@
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', () => { if (root.clientWidth !== lastW) { lastW = root.clientWidth; rebuild(); } });  // phones resize height while scrolling: ignore that
   if ('ResizeObserver' in window) new ResizeObserver(() => { if (Math.abs(Math.max(root.scrollHeight, body.scrollHeight) - docH) > 40) rebuild(); }).observe(document.querySelector('main') || body);
-  document.addEventListener('focusin', ev => { const e = ev.target.closest && ev.target.closest('.rv'); if (e) show(e); });
   document.addEventListener('visibilitychange', () => { last = 0; });
 
   lastW = root.clientWidth;
-  if (still) { head = target = 1e9; build(); place(docH, true); items.forEach(show); }
+  if (still) { head = target = 1e9; build(); place(docH); }
   else { head = Math.min(scrollY + 40, innerHeight * .2); target = want(); moved = performance.now() - DELAY; build(); wake(); }
-  if (document.fonts) document.fonts.ready.then(() => { build(); if (still) place(docH, true); });
-  setTimeout(() => { if (!pts.length) items.forEach(show); }, 2500);
+  if (document.fonts) document.fonts.ready.then(() => { build(); if (still) place(docH); });
 })();

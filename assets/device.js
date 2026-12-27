@@ -1,8 +1,23 @@
 /* Home page 3D screen device. Draws the screens from data-screens.
-   Needs three.js (loaded before this file). Without it, the static phone stays. */
+   three.js is fetched only after the page has shown, so it never holds up the first view.
+   Until then (or without WebGL, or on Save-Data), the static phone stays. */
 (() => {
   const el = document.getElementById('device');
-  if (!el || !window.THREE) return;
+  if (!el) return;
+  const conn = navigator.connection || {};
+  if (conn.saveData) return;
+  const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  const load = () => {
+    if (window.THREE) return start();
+    const sc = document.createElement('script'); sc.src = THREE_URL; sc.async = true; sc.onload = start;
+    document.head.appendChild(sc);
+  };
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 200));
+  if (document.readyState === 'complete') idle(load, { timeout: 1500 });
+  else addEventListener('load', () => idle(load, { timeout: 1500 }), { once: true });
+
+  function start() {
+  if (!window.THREE) return;
   let screens;
   try { screens = JSON.parse(el.dataset.screens); } catch (err) { return; }
   if (!screens.length) return;
@@ -30,7 +45,7 @@
   const dev = new THREE.Group(); scene.add(dev);
   const body = new THREE.Mesh(
     new THREE.ExtrudeGeometry(rounded(W, H, R), { depth: .26, bevelEnabled: true, bevelThickness: .06, bevelSize: .06, bevelSegments: 4, curveSegments: 16 }),
-    new THREE.MeshPhysicalMaterial({ color: 0xf7fafc, roughness: .25, metalness: .1, clearcoat: 1, clearcoatRoughness: .2 }));
+    lowEnd ? new THREE.MeshStandardMaterial({ color: 0xf7fafc, roughness: .3, metalness: .1 }) : new THREE.MeshPhysicalMaterial({ color: 0xf7fafc, roughness: .25, metalness: .1, clearcoat: 1, clearcoatRoughness: .2 }));
   body.position.z = -.16; dev.add(body);
 
   const cv = document.createElement('canvas'); cv.width = 540; cv.height = 1040;
@@ -114,7 +129,7 @@
   el.addEventListener('pointerdown', ev => { dragX = ev.clientX; });
   addEventListener('pointerup', () => { dragX = null; });
   el.addEventListener('pointerleave', () => { px = py = 0; });
-  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(el);
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !still) run(); }).observe(el);
 
   function size() {
     const w = el.clientWidth, h = el.clientHeight;
@@ -137,5 +152,18 @@
   new ResizeObserver(size).observe(el);
   if (document.fonts) document.fonts.ready.then(draw);
   setLink(); size();
-  if (!still) { const loop = () => { if (visible && !document.hidden) draw(); requestAnimationFrame(loop); }; loop(); }
+  // the loop stops entirely while the screen is scrolled away or the tab is hidden
+  let looping = false, lastF = 0;
+  function run() {
+    if (looping) return; looping = true;
+    const loop = now => {
+      if (!visible || document.hidden) { looping = false; return; }
+      if (!lowEnd || now - lastF > 32) { draw(); lastF = now; }   // older devices: about 30 frames a second
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !still) run(); });
+  if (!still) run();
+  }
 })();
