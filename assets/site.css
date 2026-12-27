@@ -42,9 +42,6 @@ body{position:relative}
 .jm.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.jl .jd,.jl .jb,.jl .jk,.jl .jn,.jm{opacity:1;transform:none}.jl{outline:0}.jt{display:none}}
 html.low .jb{transition:opacity .3s}html.low .jt{display:none}
-/* pop in when the route reaches them (only when motion is allowed and the script runs) */
-html.jsr main :is(.card,.btn,.panel,.stats,.flow li,.stage,.empty,.step,.bm,.filters){transition:opacity .55s ease,transform .55s cubic-bezier(.2,.9,.25,1.15)}
-html.jsr main :is(.card,.btn,.panel,.stats,.flow li,.stage,.empty,.step,.bm,.filters):not(.in){opacity:0;transform:translateY(18px) scale(.96)}
 @media (min-width:900px){body{padding-bottom:0;font-size:17px}}
 a{color:var(--teal2);text-underline-offset:3px}
 .skip{position:absolute;left:-999px;top:8px;background:var(--navy);color:#fff;padding:10px 14px;border-radius:10px;z-index:20}

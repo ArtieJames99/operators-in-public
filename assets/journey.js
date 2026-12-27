@@ -2,8 +2,7 @@
    the content and never jumps. A car drives a road down the page after you scroll,
    at a slow set speed, trailing behind and catching up. As it passes, empty lots
    become places (a bakery, a clinic, a park), each with a rank tag of up chevrons
-   that grows as the street grows. Cards and buttons pop in once the car reaches them,
-   and stay. Scrolling back up changes nothing, and the car never drives back.
+   that grows as the street grows. Scrolling back up changes nothing, and the car never drives back.
    Decorative only: no numbers here are data. Reduced motion shows it finished and still. */
 (() => {
   window.__journey = true;
@@ -19,9 +18,7 @@
   const DELAY = 350;      // the car waits this long after you scroll before it pulls away (ms)
   const SVGNS = 'http://www.w3.org/2000/svg';
 
-  const REVEAL = '.card, .btn, .panel, .stats, .flow li, .stage, .empty, .step, .bm, .filters';
-  const items = still ? [] : [...document.querySelectorAll('main ' + REVEAL.split(', ').join(', main '))];
-  items.forEach(el => el.classList.add('rv'));
+  const items = [];   // cards and buttons show right away; the car only builds the street
   const show = el => { if (!el._shown) { el._shown = true; el.classList.add('in'); } };
 
   let seed = 11;

@@ -177,7 +177,6 @@ def page(path, title, desc, body, og="assets/og.png", ld=None, extra_js=""):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{root}assets/site.css?v={CSSV}">
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){{document.documentElement.classList.add('jsr');setTimeout(function(){{if(!window.__journey)document.documentElement.classList.remove('jsr')}},3000)}}</script>
 {ldj}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
