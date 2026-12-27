@@ -385,7 +385,7 @@ def scoreboard(days):
     if d0.get("score") is not None:
         runs = [{"label": "Day 0", "score": d0["score"]}] + weeks
         top = max([w.get("score") or 0 for w in runs] + [1])
-        rows = "".join(f'<li><span class="wk">{e(w["label"])}</span><span class="barw"><span class="bar" style="width:{(w.get("score") or 0) / top * 100:.1f}%"></span></span><span class="sc">{score_txt(w.get("score"))}{" ↓" if w.get("regression") else ""}</span></li>' for w in runs)
+        rows = "".join(f'<li><span class="wk">{e(w["label"])}</span><span class="barw"><span class="fill" style="width:{(w.get("score") or 0) / top * 100:.1f}%"></span></span><span class="sc">{score_txt(w.get("score"))}{" ↓" if w.get("regression") else ""}</span></li>' for w in runs)
         chart = f'<ol class="bars glass panel">{rows}</ol>'
     else:
         chart = '<div class="glass empty"><p>No benchmark has run yet. The Day 0 baseline runs before Day 1, and its tasks, rubric and setup go up here before any score is shown.</p></div>'
