@@ -36,5 +36,3 @@ After two weeks, count how many interruptions you got and how many were real. Fe
 ---
 
 Based on a clip from our paid campaign with Instinct (#ad). These are general ideas for your business, not professional advice.
-
-From Operators in Public: https://www.instagram.com/operatorsinpublic/

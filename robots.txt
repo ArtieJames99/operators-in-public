@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://artiejames99.github.io/operators-in-public/sitemap.xml

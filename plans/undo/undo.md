@@ -35,5 +35,3 @@ The number from step 4 goes down, and more people reach the big ask at all. If i
 ---
 
 Based on a clip from our paid campaign with Instinct (#ad). These are general ideas for your business, not professional advice.
-
-From Operators in Public: https://www.instagram.com/operatorsinpublic/

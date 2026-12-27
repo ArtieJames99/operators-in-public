@@ -1,0 +1,8 @@
+{
+  "baseUrl": "https://artiejames99.github.io/operators-in-public/",
+  "instagram": "https://www.instagram.com/operatorsinpublic/",
+  "youtube": "https://www.youtube.com/@OperatorsInPublic",
+  "emailProvider": null,
+  "analytics": null,
+  "_notes": "emailProvider and analytics are placeholders. Leave them null until a real provider or tracking ID exists; the site shows the email form disabled and loads no tracking."
+}

@@ -1,0 +1,9 @@
+{
+  "day0": null,
+  "tasks": [],
+  "rubric": "",
+  "model": "",
+  "setup": "",
+  "weeks": [],
+  "_notes": "Fill day0 as {\"date\": \"YYYY-MM-DD\", \"score\": N} only after the untrained baseline actually runs. Each weekly run goes in weeks as {\"label\": \"Week 1\", \"date\": \"YYYY-MM-DD\", \"score\": N, \"regression\": false}. Never fill a score before its test runs."
+}

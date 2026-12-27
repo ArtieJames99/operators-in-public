@@ -34,5 +34,3 @@ Count how often prospects bring up the fear on calls, and how long deals take to
 ---
 
 Based on a clip from our paid campaign with Instinct (#ad). These are general ideas for your business, not professional advice.
-
-From Operators in Public: https://www.instagram.com/operatorsinpublic/

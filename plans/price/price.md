@@ -42,5 +42,3 @@ Watch your close rate and your refunds or cancellations over the next 60 days. A
 ---
 
 Based on clips from our paid campaign with Instinct (#ad). These are general ideas for your business, not financial or legal advice.
-
-From Operators in Public: https://www.instagram.com/operatorsinpublic/

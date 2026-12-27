@@ -38,5 +38,3 @@ Ask a new team member to tell you what they can and can't share. If their answer
 ---
 
 Based on a clip from our paid campaign with Instinct (#ad). These are general ideas for your business, not legal or privacy advice.
-
-From Operators in Public: https://www.instagram.com/operatorsinpublic/

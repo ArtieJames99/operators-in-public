@@ -34,5 +34,3 @@ Compare open and reply rates on your urgent messages before and after, and watch
 ---
 
 Based on a clip from our paid campaign with Instinct (#ad). These are general ideas for your business, not professional advice.
-
-From Operators in Public: https://www.instagram.com/operatorsinpublic/
