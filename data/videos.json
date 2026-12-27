@@ -1,0 +1,4 @@
+{
+  "_notes": "One entry per posted video. url must be the real public link. skill links it to a day (\"day:<skillSlug>\") or an earlier plan (\"plan:<id>\"). file is optional: a short muted MP4 kept in media/ that the home page screen can play. Empty list = the Videos page says none are listed yet.",
+  "videos": []
+}
