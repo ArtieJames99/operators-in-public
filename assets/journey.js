@@ -14,7 +14,8 @@
   if (low) root.classList.add('low');
   const TEAL = '7,176,173', NAVY = '19,34,63', LEAF = '84,170,120';
   const SPEED = 170;      // the car's top speed, px per second
-  const ACCEL = 140;      // how quickly it speeds up and slows down, px per second squared
+  const ACCEL = 140;      // how quickly it speeds up, px per second squared
+  const BRAKE = 55;       // how gently it slows down: lower is a longer, softer stop
   const DELAY = 350;      // the car waits this long after you scroll before it pulls away (ms)
   const SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -155,7 +156,7 @@
   body.prepend(layer);
 
   let W = 0, docH = 0, pts = [], lens = [], total = 0, lots = [], notes = [], wide = false;
-  let roadDone = [], car = null, lotNext = 0, noteNext = 0;
+  let roadDone = [], clipRect = null, car = null, lotNext = 0, noteNext = 0;
   function at(y) {
     if (!pts.length) return 0;
     let lo = 0, hi = pts.length - 1;
@@ -194,7 +195,13 @@
     svg.setAttribute('width', W); svg.setAttribute('height', docH); svg.setAttribute('class', 'jr');
     const line = (stroke, width, extra) => { const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', stroke); p.setAttribute('stroke-width', width); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); if (extra) for (const k in extra) p.setAttribute(k, extra[k]); svg.appendChild(p); return p; };
     roadDone = [line('rgba(255,255,255,.92)', 16), line(`rgba(${NAVY},.05)`, 16), line(`rgba(${TEAL},.7)`, 3)];
-    roadDone.forEach(p => { p.style.strokeDasharray = total + ' ' + (total + 20); p.style.strokeDashoffset = total; });
+    // the paved road is cut off at the car's height, so it can never show ahead of the car
+    const defs = document.createElementNS(SVGNS, 'defs'), clip = document.createElementNS(SVGNS, 'clipPath');
+    clip.setAttribute('id', 'jclip'); clipRect = document.createElementNS(SVGNS, 'rect');
+    clipRect.setAttribute('x', -20); clipRect.setAttribute('y', -20); clipRect.setAttribute('width', W + 40); clipRect.setAttribute('height', 0);
+    clip.appendChild(clipRect); defs.appendChild(clip); svg.insertBefore(defs, svg.firstChild);
+    const paved = document.createElementNS(SVGNS, 'g'); paved.setAttribute('clip-path', 'url(#jclip)');
+    roadDone.forEach(p => paved.appendChild(p)); svg.appendChild(paved);
     layer.appendChild(svg);
 
     // places along the road: dotted plot first, then the building with its rank tag
@@ -236,13 +243,16 @@
   /* ---------- move the car and grow the street up to y ---------- */
   let shownCount = 0;
   function place(y, all) {
-    const i = at(y), p = pts[i];
-    if (!p) return;
-    const off = Math.min(total, Math.max(0, total - lens[i] + 10));   // road ends just under the car, never ahead of it
-    for (const r of roadDone) r.style.strokeDashoffset = off;
+    const i = at(y);
+    if (!pts[i]) return;
+    // smooth position between road points, so a slow car glides instead of stepping
+    const q = pts[Math.max(0, i - 1)], r0 = pts[i], span = r0.y - q.y;
+    const u = span > 0 ? Math.max(0, Math.min(1, (y - q.y) / span)) : 1;
+    const px = q.x + (r0.x - q.x) * u, py = Math.min(y, r0.y);
+    clipRect.setAttribute('height', Math.max(0, py + 20 - 2));   // paved road stops just under the car
     const a = pts[Math.max(0, i - 3)], b = pts[Math.min(pts.length - 1, i + 3)];
     const ang = Math.atan2(b.y - a.y, b.x - a.x) || Math.PI / 2;
-    car.style.transform = `translate(${p.x - 15}px,${p.y - 10}px) rotate(${ang}rad)`;
+    car.style.transform = `translate(${(px - 15).toFixed(2)}px,${(py - 10).toFixed(2)}px) rotate(${ang.toFixed(3)}rad)`;
     for (let k = all ? 0 : Math.max(0, lotNext - 40); k < lots.length; k++) {
       const L = lots[k], d = y - L.at;
       if (d < -70) break;
@@ -257,7 +267,7 @@
 
   /* ---------- motion: waits for you to scroll, then drives at a set speed, only forward ---------- */
   let head = 0, target = 0, raf = 0, last = 0, moved = 0, vel = 0;
-  const want = () => scrollY + innerHeight * .5;   // the car never goes past the middle of the screen
+  const want = () => scrollY + innerHeight * .75;   // the car can go as far as 3/4 down the screen, never further
   function tick(now) {
     raf = 0;
     const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now;
@@ -265,10 +275,10 @@
     if ((vel > 0 || now - moved >= DELAY) && head < target) {   // waits only from a standstill, never stops short mid-drive
       const gap = target - head;
       // ease in up to top speed, then brake early enough to ease to a stop on the spot
-      if (vel * vel / (2 * ACCEL) >= gap) vel = Math.max(12, vel - ACCEL * dt);
-      else vel = Math.min(SPEED, vel + ACCEL * dt);
+      // speed up gently, and never go faster than lets it roll softly to a stop at the target
+      vel = Math.min(SPEED, vel + ACCEL * dt, Math.sqrt(2 * BRAKE * gap) + 3);
       head = Math.min(target, head + vel * dt);
-      if (head >= target - .3) { head = target; vel = 0; }
+      if (head >= target - .15) { head = target; vel = 0; }
       place(head); busy = true;
     } else if (head < target) busy = true;
     else vel = 0;
