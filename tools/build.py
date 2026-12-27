@@ -42,7 +42,7 @@ DISCLOSE = ("Training here means giving an AI written skills (a playbook) and te
 
 def _ver(f):
     return hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8]
-CSSV, JSV, DEVV, CITYV = _ver("site.css"), _ver("site.js"), _ver("device.js"), _ver("city.js")
+CSSV, JSV, DEVV, JRNV = _ver("site.css"), _ver("site.js"), _ver("device.js"), _ver("journey.js")
 
 
 # ---------- content ----------
@@ -177,6 +177,7 @@ def page(path, title, desc, body, og="assets/og.png", ld=None, extra_js=""):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{root}assets/site.css?v={CSSV}">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){{document.documentElement.classList.add('jsr');setTimeout(function(){{if(!window.__journey)document.documentElement.classList.remove('jsr')}},3000)}}</script>
 {ldj}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -196,7 +197,7 @@ def page(path, title, desc, body, og="assets/og.png", ld=None, extra_js=""):
 </div></footer>
 <nav class="tabs" aria-label="Sections">{navlinks(TABS)}</nav>
 <script src="{root}assets/site.js?v={JSV}" defer></script>
-<script src="{root}assets/city.js?v={CITYV}" defer></script>
+<script src="{root}assets/journey.js?v={JRNV}" defer></script>
 {extra_js}</body>
 </html>
 """
