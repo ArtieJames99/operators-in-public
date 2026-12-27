@@ -7,9 +7,10 @@
   try { screens = JSON.parse(el.dataset.screens); } catch (err) { return; }
   if (!screens.length) return;
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (err) { return; }
+  const lowEnd = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  try { renderer = new THREE.WebGLRenderer({ antialias: !lowEnd, alpha: true, powerPreference: 'low-power' }); } catch (err) { return; }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, lowEnd ? 1 : 1.75));
   el.prepend(renderer.domElement);
   el.classList.add('live');
   const scene = new THREE.Scene();

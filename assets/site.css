@@ -213,3 +213,7 @@ pre{margin:0;overflow-x:auto;white-space:pre-wrap;word-wrap:break-word;font:14px
 .foot-brand img{width:28px;height:28px}
 .foot nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 12px}
 .foot nav a{color:var(--ink);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+
+/* older devices: skip the costly blur behind the header and tab bar */
+html.low .top{background:rgba(244,247,250,.97);backdrop-filter:none;-webkit-backdrop-filter:none}
+html.low .tabs{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
