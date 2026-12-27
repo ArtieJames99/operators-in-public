@@ -30,6 +30,10 @@ SITE = json.load(open(os.path.join(ROOT, "data/site.json")))
 BENCH = json.load(open(os.path.join(ROOT, "data/benchmark.json")))
 BASE = SITE["baseUrl"].rstrip("/") + "/"
 IX = "index.html" if PREVIEW else ""
+import hashlib
+def _ver(f):
+    return hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8]
+CSSV, JSV = _ver("site.css"), _ver("site.js")
 SERIES = "Day X of training AI from successful businesses"
 SUB = "One true story. One lesson. One free AI skill."
 FOLLOW = "Watch an untrained AI learn business one true story at a time, and get each skill free."
@@ -145,7 +149,7 @@ def page(path, title, desc, body, og="assets/og.png", ld=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{root}assets/site.css">
+<link rel="stylesheet" href="{root}assets/site.css?v={CSSV}">
 {ldj}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -161,7 +165,7 @@ def page(path, title, desc, body, og="assets/og.png", ld=None):
 <p>{e(FOLLOW)} {" · ".join(socials)}</p>
 <p class="fine"><strong>AI disclosure:</strong> {e(DISCLOSE)} Skills are general business ideas, not professional, financial or legal advice. Paid campaign clips are marked #ad.</p>
 </div></footer>
-<script src="{root}assets/site.js" defer></script>
+<script src="{root}assets/site.js?v={JSV}" defer></script>
 </body>
 </html>
 """
