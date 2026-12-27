@@ -13,10 +13,9 @@ body{margin:0;color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;padding
   background:
     radial-gradient(70% 45% at 100% 0%,rgba(7,176,173,.16),transparent 70%),
     radial-gradient(60% 40% at 0% 100%,rgba(19,34,63,.08),transparent 70%),
-    linear-gradient(rgba(7,176,173,.06) 1px,transparent 1px) 0 0/28px 28px,
-    linear-gradient(90deg,rgba(7,176,173,.06) 1px,transparent 1px) 0 0/28px 28px,
     var(--bg);
-  background-attachment:fixed,fixed,scroll,scroll,scroll}
+  background-attachment:fixed}
+.city{position:fixed;inset:0;z-index:-1;pointer-events:none}
 @media (min-width:900px){body{padding-bottom:0;font-size:17px}}
 a{color:var(--teal2);text-underline-offset:3px}
 .skip{position:absolute;left:-999px;top:8px;background:var(--navy);color:#fff;padding:10px 14px;border-radius:10px;z-index:20}

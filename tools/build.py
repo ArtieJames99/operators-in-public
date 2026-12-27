@@ -42,7 +42,7 @@ DISCLOSE = ("Training here means giving an AI written skills (a playbook) and te
 
 def _ver(f):
     return hashlib.md5(open(os.path.join(ROOT, "assets", f), "rb").read()).hexdigest()[:8]
-CSSV, JSV, DEVV = _ver("site.css"), _ver("site.js"), _ver("device.js")
+CSSV, JSV, DEVV, CITYV = _ver("site.css"), _ver("site.js"), _ver("device.js"), _ver("city.js")
 
 
 # ---------- content ----------
@@ -196,6 +196,7 @@ def page(path, title, desc, body, og="assets/og.png", ld=None, extra_js=""):
 </div></footer>
 <nav class="tabs" aria-label="Sections">{navlinks(TABS)}</nav>
 <script src="{root}assets/site.js?v={JSV}" defer></script>
+<script src="{root}assets/city.js?v={CITYV}" defer></script>
 {extra_js}</body>
 </html>
 """
