@@ -14,6 +14,7 @@
   if (low) root.classList.add('low');
   const TEAL = '7,176,173', NAVY = '19,34,63', LEAF = '84,170,120';
   const SPEED = 170;      // the car's top speed, px per second
+  const ACCEL = 140;      // how quickly it speeds up and slows down, px per second squared
   const DELAY = 350;      // the car waits this long after you scroll before it pulls away (ms)
   const SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -192,7 +193,6 @@
     const svg = document.createElementNS(SVGNS, 'svg');
     svg.setAttribute('width', W); svg.setAttribute('height', docH); svg.setAttribute('class', 'jr');
     const line = (stroke, width, extra) => { const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', stroke); p.setAttribute('stroke-width', width); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); if (extra) for (const k in extra) p.setAttribute(k, extra[k]); svg.appendChild(p); return p; };
-    line(`rgba(${NAVY},.12)`, 2, { 'stroke-dasharray': '3 9' });
     roadDone = [line('rgba(255,255,255,.92)', 16), line(`rgba(${NAVY},.05)`, 16), line(`rgba(${TEAL},.7)`, 3)];
     roadDone.forEach(p => { p.style.strokeDasharray = total + ' ' + (total + 20); p.style.strokeDashoffset = total; });
     layer.appendChild(svg);
@@ -238,7 +238,7 @@
   function place(y, all) {
     const i = at(y), p = pts[i];
     if (!p) return;
-    const off = Math.max(0, total - lens[i]);
+    const off = Math.min(total, Math.max(0, total - lens[i] + 10));   // road ends just under the car, never ahead of it
     for (const r of roadDone) r.style.strokeDashoffset = off;
     const a = pts[Math.max(0, i - 3)], b = pts[Math.min(pts.length - 1, i + 3)];
     const ang = Math.atan2(b.y - a.y, b.x - a.x) || Math.PI / 2;
@@ -256,17 +256,22 @@
   }
 
   /* ---------- motion: waits for you to scroll, then drives at a set speed, only forward ---------- */
-  let head = 0, target = 0, raf = 0, last = 0, moved = 0;
-  const want = () => scrollY + innerHeight * .62;
+  let head = 0, target = 0, raf = 0, last = 0, moved = 0, vel = 0;
+  const want = () => scrollY + innerHeight * .5;   // the car never goes past the middle of the screen
   function tick(now) {
     raf = 0;
     const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now;
     let busy = false;
-    if (now - moved >= DELAY && head < target) {
+    if ((vel > 0 || now - moved >= DELAY) && head < target) {   // waits only from a standstill, never stops short mid-drive
       const gap = target - head;
-      head += Math.min(gap, SPEED * dt, Math.max(25 * dt, gap * 2.2 * dt));   // pulls away gently, eases into its stop
+      // ease in up to top speed, then brake early enough to ease to a stop on the spot
+      if (vel * vel / (2 * ACCEL) >= gap) vel = Math.max(12, vel - ACCEL * dt);
+      else vel = Math.min(SPEED, vel + ACCEL * dt);
+      head = Math.min(target, head + vel * dt);
+      if (head >= target - .3) { head = target; vel = 0; }
       place(head); busy = true;
     } else if (head < target) busy = true;
+    else vel = 0;
     // anything that has sat on screen for a while shows even if the car is still behind
     const vt = scrollY, vb = vt + innerHeight;
     for (let k = shownCount; k < items.length; k++) {
