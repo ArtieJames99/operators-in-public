@@ -236,12 +236,17 @@ def video_card(v, root, link_skill=True):
         href = L(root, ("days/" if kind == "day" else "plans/") + key + "/")
         skill = f'<a class="chip" href="{href}">Get the skill →</a>'
     date = f'<span class="ckick">{e(v["date"])}</span>' if v.get("date") else ""
-    return (f'<div class="card vcard"><a class="vthumb" {ext(v["url"])} aria-label="Watch {e(v["title"])} on {e(plat)}">{thumb}<span class="play"></span></a>'
+    return (f'<div class="card vcard"><a class="vthumb"{f" data-yt={chr(34)}{e(vid)}{chr(34)}" if vid else ""} {ext(v["url"])} aria-label="Watch {e(v["title"])} on {e(plat)}">{thumb}<span class="play"></span></a>'
             f'<div class="vbody"><span class="ckick">{e(plat)}</span><b>{e(v["title"])}</b>{date}<div class="vrow">{skill}<a class="chip" {ext(v["url"])}>Watch on {e(plat)}</a></div></div></div>')
 
 
-def videos_block(key, root):
+def videos_block(key, root, own=None, own_title=None):
     vs = videos_for(key)
+    # A day's own "videos" fields show here too, unless the same link is already listed in videos.json.
+    listed = {v["url"] for v in vs}
+    for plat, url in (own or {}).items():
+        if url and url not in listed:
+            vs.append({"title": own_title or "Video", "url": url, "platform": "YouTube" if plat == "youtube" else "Instagram"})
     if not vs:
         return ""
     return f'<section><h2 class="sh">Videos for this skill</h2><div class="grid">{"".join(video_card(v, root, False) for v in vs)}</div></section>'
@@ -456,7 +461,7 @@ def day_page(d, i, days):
 <section><h2 class="sh">The skill: {e(d["skillName"])}</h2>
 <div class="panel sheet">{kick("Plain-English version", True)}{sheet or '<p class="muted">Not posted yet.</p>'}</div>
 {skill}</section>
-{videos_block("day:" + d["skillSlug"], root)}
+{videos_block("day:" + d["skillSlug"], root, d.get("videos"), d["skillName"])}
 <section><h2 class="sh">Benchmark, before and after</h2>{bmt or '<p class="muted">Benchmark pending.</p>'}
 <p class="fine">AI output is shown as it came out. Attempts are counted above, and any human correction is listed.</p></section>
 <section><h2 class="sh">Skill stack</h2><p class="muted">Skill {i + 1} of {len(days)} in the AI's stack. The AI keeps every earlier skill.</p><ol class="stack">{stack}</ol></section>

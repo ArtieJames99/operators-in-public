@@ -34,3 +34,19 @@
     for (const [el] of sels) el.addEventListener('change', run);
   }
 }
+
+// Tap a YouTube video card to play it in place. The player (youtube-nocookie) loads only after the tap.
+// Without JavaScript the card is still a link that opens the video on YouTube.
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest && ev.target.closest('a.vthumb[data-yt]');
+  if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+  ev.preventDefault();
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.dataset.yt)}?autoplay=1&rel=0&playsinline=1`;
+  f.title = a.getAttribute('aria-label') || 'Video';
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  f.allowFullscreen = true;
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  a.replaceChildren(f);
+  a.removeAttribute('href');
+});
